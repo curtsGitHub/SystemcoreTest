@@ -4,6 +4,7 @@
 
 package first.robot.mechanisms;
 
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Trigger;
@@ -21,18 +22,24 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 
+import first.robot.constants.RobotConstants;
+
 /** An example class demonstrating basic use of mechanisms and commands. */
 public class ExampleMechanism implements Mechanism {
   public final Trigger exampleCondition = new Trigger(() -> false);
-  private TalonFX motor = new TalonFX(29, new CANBus(CANPort.CAN_S2));
-  private CANrange range = new CANrange(34, new CANBus(CANPort.CAN_S2));
+  private TalonFX motor = new TalonFX(29, RobotConstants.S2_CANBUS);
+  private CANrange range = new CANrange(34, RobotConstants.S2_CANBUS);
 
   private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
   private MotionMagicVoltage positionRequest = new MotionMagicVoltage(0);
   private VoltageOut voltageRequest = new VoltageOut(0);
 
+  @AutoLogOutput(key = "ExampleMechanism/VoltageSetpoint")
   private double voltageSetpoint = 0;
+
+  @AutoLogOutput (key = "ExampleMechanism/PositionSetpoint")
   private double positionSetpoint = 0;
+
   public ExampleMechanism() {
         configureMotors();
   }
@@ -54,8 +61,14 @@ public class ExampleMechanism implements Mechanism {
       motorConfig.MotionMagic.MotionMagicCruiseVelocity = 1;
 
       motor.getConfigurator().apply(motorConfig);
+      motor.setPosition(0);
 
 
+  }
+
+  @AutoLogOutput (key = "ExampleMechanism/Position")
+  public double getPosition() {
+    return motor.getPosition().getValueAsDouble();
   }
 
   public Command runMotorVoltage(double setpoint) {
